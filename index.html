@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Sınıf Zihinden Toplama</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Görseldeki tasarıma benzer bir stil */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Dış arka planı düz yeşil yap */
+            background-color: #5F8575; /* Ana yeşil renk */
+        }
+
+        /* Test kartı ana çerçevesi - YENİ MATEMATİK DEFTERİ GÖRÜNÜMÜ */
+        .quiz-card {
+            background-color: #FFFFFF; /* Beyaz defter kağıdı */
+            border: 10px solid #FFFFFF; /* Kenarlık BEYAZ olarak güncellendi */
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            
+            /* YENİ: Matematik defteri görünümü (mavi kareler) */
+            background-image: 
+                linear-gradient(rgba(100, 100, 200, 0.3) 1px, transparent 1px), /* İnce mavi yatay çizgiler */
+                linear-gradient(90deg, rgba(100, 100, 200, 0.3) 1px, transparent 1px); /* İnce mavi dikey çizgiler */
+            background-size: 20px 20px; /* Kare boyutu */
+        }
+        
+        /* Soru kutusu */
+        .question-box {
+            background-color: #FFFBEF;
+            border: 2px solid #E6E0C6;
+            border-radius: 16px;
+        }
+
+        /* Cevap butonları için genel stil */
+        .btn-answer {
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 1.25rem; /* 20px */
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 5px 0px 0px rgba(0,0,0,0.2);
+            transition: all 0.1s ease-in-out;
+        }
+        
+        .btn-answer:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0px 0px rgba(0,0,0,0.2);
+        }
+
+        /* Buton renkleri (görseldeki gibi) */
+        .btn-red { background-color: #E57373; border-bottom: 5px solid #D32F2F; }
+        .btn-red:active { border-bottom-width: 2px; }
+        
+        .btn-blue { background-color: #64B5F6; border-bottom: 5px solid #1976D2; }
+        .btn-blue:active { border-bottom-width: 2px; }
+        
+        .btn-green { background-color: #81C784; border-bottom: 5px solid #388E3C; }
+        .btn-green:active { border-bottom-width: 2px; }
+        
+        /* Geri bildirim renkleri */
+        .btn-correct {
+            background-color: #4CAF50 !important; /* Koyu yeşil */
+            border-bottom: 5px solid #388E3C !important;
+            transform: translateY(0);
+            box-shadow: 0 5px 0px 0px rgba(0,0,0,0.2);
+        }
+        
+        .btn-wrong {
+            background-color: #F44336 !important; /* Koyu kırmızı */
+            border-bottom: 5px solid #D32F2F !important;
+            transform: translateY(0);
+            box-shadow: 0 5px 0px 0px rgba(0,0,0,0.2);
+        }
+        
+        .btn-disabled {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        /* Kalp emojileri */
+        .heart {
+            font-size: 2rem; /* 32px */
+            color: #F44336;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Geri bildirim metni stilleri */
+        #feedback-text {
+            animation: fadeIn 0.3s ease;
+        }
+        .feedback-correct {
+            color: #4CAF50; /* Yeşil */
+        }
+        .feedback-wrong {
+            color: #F44336; /* Kırmızı */
+        }
+        
+        /* Yıldız stili */
+        .star {
+            color: #FFC107; /* Altın sarısı */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="quiz-card w-full max-w-lg p-6 md:p-8">
+        <!-- Başlık: Canlar ve Soru Sayacı -->
+        <div class="flex justify-between items-center mb-6">
+            <div id="lives-container" class="flex space-x-1">
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span> <!-- 4. CAN EKLENDİ -->
+            </div>
+            <div id="question-counter" class="text-xl font-semibold text-gray-600 bg-gray-200 px-4 py-2 rounded-full">
+                Soru 1 / 16
+            </div>
+        </div>
+
+        <!-- Soru Kutusu -->
+        <div id="question-box" class="question-box p-8 my-6 text-center">
+            <p id="question-text" class="text-4xl font-extrabold text-gray-800" style="letter-spacing: 1.5px;">
+                300 + 40 = ?
+            </p>
+        </div>
+
+        <!-- Doğru/Yanlış Geri Bildirimi -->
+        <div id="feedback-box" class="my-4 text-center h-10"> <!-- Yükseklik, kaymayı engeller -->
+            <p id="feedback-text" class="text-3xl font-bold"></p>
+        </div>
+
+        <!-- Cevap Butonları -->
+        <div id="answer-buttons" class="grid grid-cols-1 gap-5">
+            <!-- Butonlar JavaScript ile eklenecek -->
+        </div>
+
+        <!-- Sonuç Ekranı -->
+        <div id="result-box" class="hidden text-center mt-6">
+            <h2 id="result-title" class="text-3xl font-bold text-gray-800">Test Bitti!</h2>
+            <!-- Yıldız Konteyneri -->
+            <div id="star-container" class="text-5xl my-4">
+                <!-- Yıldızlar JS ile eklenecek -->
+            </div>
+            <p id="result-text" class="text-2xl text-gray-600 my-4">Doğru: 10 | Yanlış: 2</p>
+            <button id="restart-btn" class="w-full btn-answer btn-blue">
+                Yeniden Başla
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elementleri
+        const questionTextElement = document.getElementById('question-text');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const questionCounterElement = document.getElementById('question-counter');
+        const livesContainer = document.getElementById('lives-container');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultBox = document.getElementById('result-box');
+        const resultTitle = document.getElementById('result-title');
+        const resultText = document.getElementById('result-text');
+        const restartBtn = document.getElementById('restart-btn');
+        const feedbackTextElement = document.getElementById('feedback-text');
+        const starContainer = document.getElementById('star-container');
+
+        // YENİ SORU HAVUZU (Son görseldeki 20 soru)
+        const allProblems = [
+            { q: "676 + 6", a: 682 },
+            { q: "45 + 24", a: 69 },
+            { q: "241 + 6", a: 247 },
+            { q: "300 + 50", a: 350 },
+            { q: "440 + 6", a: 446 },
+            { q: "459 + 10", a: 469 },
+            { q: "900 + 60", a: 960 },
+            { q: "832 + 8", a: 840 },
+            { q: "17 + 46", a: 63 },
+            { q: "433 + 6", a: 439 },
+            { q: "50 + 40", a: 90 },
+            { q: "281 + 9", a: 290 },
+            { q: "183 + 6", a: 189 },
+            { q: "468 + 9", a: 477 },
+            { q: "38 + 50", a: 88 },
+            { q: "200 + 30", a: 230 },
+            { q: "300 + 50", a: 350 }, // Tekrar eden soru
+            { q: "797 + 6", a: 803 },
+            { q: "700 + 50", a: 750 },
+            { q: "19 + 47", a: 66 }
+        ];
+
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 4; // 3'TEN 4'E GÜNCELLENDİ
+        let wrongAnswersCount = 0;
+        const totalQuestions = 16; // Toplam soru sayısı 16
+        const buttonColors = ['btn-red', 'btn-blue', 'btn-green'];
+
+        // Fisher-Yates (Knuth) Shuffle
+        function shuffle(array) {
+            let currentIndex = array.length,  randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+        
+        // Rastgele yanlış cevaplar üreten fonksiyon
+        function generateAnswers(correctAnswer) {
+            let answers = new Set();
+            answers.add(correctAnswer);
+
+            // 2 tane benzersiz yanlış cevap üret
+            while (answers.size < 3) {
+                let offset;
+                // Çeldiricileri onluk veya birlik tabanda oluştur
+                if (Math.random() < 0.5) {
+                    offset = (Math.floor(Math.random() * 5) + 1); // +/- 1, 2, 3, 4, 5
+                } else {
+                    offset = (Math.floor(Math.random() * 5) + 1) * 10; // +/- 10, 20, 30, 40, 50
+                }
+                
+                let wrongAnswer = correctAnswer + (Math.random() < 0.5 ? offset : -offset);
+                
+                // YENİ KONTROL: Sadece 0'dan büyük ve doğru cevaptan farklıysa ekle
+                if (wrongAnswer > 0 && wrongAnswer !== correctAnswer) {
+                    answers.add(wrongAnswer);
+                }
+            }
+
+            // Set'i array'e çevir, objelere dönüştür ve karıştır
+            return shuffle(Array.from(answers).map(answer => ({
+                text: answer,
+                correct: answer === correctAnswer
+            })));
+        }
+
+        // Oyunu başlatan fonksiyon
+        function startGame() {
+            // Soruları karıştır ve ilk 16'sını al
+            questions = shuffle([...allProblems]).slice(0, totalQuestions).map(problem => ({
+                question: `${problem.q} = ?`,
+                answers: generateAnswers(problem.a)
+            }));
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 4; // 3'TEN 4'E GÜNCELLENDİ
+            wrongAnswersCount = 0;
+            resultBox.classList.add('hidden');
+            document.getElementById('question-box').classList.remove('hidden');
+            answerButtonsElement.classList.remove('hidden');
+            feedbackTextElement.style.display = 'none';
+            starContainer.innerHTML = '';
+            updateLivesDisplay();
+            showQuestion();
+        }
+
+        // Soruyu gösteren fonksiyon
+        function showQuestion() {
+            resetState();
+            let currentQuestion = questions[currentQuestionIndex];
+            questionTextElement.innerText = currentQuestion.question;
+            questionCounterElement.innerText = `Soru ${currentQuestionIndex + 1} / ${totalQuestions}`;
+            
+            feedbackTextElement.style.display = 'none'; // Geri bildirimi gizle
+            feedbackTextElement.innerText = '';
+
+            currentQuestion.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn-answer', buttonColors[index]); // Renkleri sırayla ata
+                button.dataset.correct = answer.correct;
+                button.addEventListener('click', selectAnswer);
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        // Butonların ve durumun sıfırlanması
+        function resetState() {
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        // Cevap seçildiğinde
+        function selectAnswer(e) {
+            const selectedButton = e.target;
+            const isCorrect = selectedButton.dataset.correct === 'true';
+
+            // Geri bildirimi göster
+            feedbackTextElement.style.display = 'block';
+
+            // Tüm butonları devre dışı bırak
+            Array.from(answerButtonsElement.children).forEach(button => {
+                button.classList.add('btn-disabled');
+                // Doğru cevabı göster
+                if (button.dataset.correct === 'true') {
+                    button.classList.add('btn-correct');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.add('btn-correct');
+                feedbackTextElement.innerText = 'DOĞRU!';
+                feedbackTextElement.className = 'text-3xl font-bold feedback-correct';
+            } else {
+                lives--;
+                wrongAnswersCount++;
+                selectedButton.classList.add('btn-wrong');
+                feedbackTextElement.innerText = 'YANLIŞ!';
+                feedbackTextElement.className = 'text-3xl font-bold feedback-wrong';
+                updateLivesDisplay();
+            }
+
+            // Bir sonraki soruya geç veya oyunu bitir
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (lives === 0 || currentQuestionIndex >= totalQuestions) {
+                    endGame();
+                } else {
+                    showQuestion();
+                }
+            }, 1500); // 1.5 saniye bekle
+        }
+        
+        // Can göstergesini güncelle
+        function updateLivesDisplay() {
+            livesContainer.innerHTML = ''; // Kalpleri temizle
+            for (let i = 0; i < 4; i++) { // 3'TEN 4'E GÜNCELLENDİ
+                const heartSpan = document.createElement('span');
+                heartSpan.classList.add('heart');
+                heartSpan.innerText = i < lives ? '❤️' : '🖤'; // Dolu veya boş kalp
+                livesContainer.appendChild(heartSpan);
+            }
+        }
+
+        // Oyunu bitir
+        function endGame() {
+            document.getElementById('question-box').classList.add('hidden');
+            answerButtonsElement.classList.add('hidden');
+            feedbackTextElement.style.display = 'none'; // Sonuç ekranında geri bildirimi gizle
+            
+            if (lives === 0) {
+                resultTitle.innerText = "Oyun Bitti!";
+            } else {
+                resultTitle.innerText = "Tebrikler!";
+            }
+            
+            // YILDIZ SİSTEMİ 16 SORU İÇİN GÜNCELLENDİ
+            let starHtml = '';
+            if (score >= 13) { // %80+ başarı
+                starHtml = '<span class="star">⭐⭐⭐</span>';
+            } else if (score >= 8) { // %50+ başarı
+                starHtml = '<span class="star">⭐⭐</span>';
+            } else if (score >= 4) { // %25+ başarı
+                starHtml = '<span class="star">⭐</span>';
+            } else {
+                starHtml = '<span class="star" style="opacity: 0.5;"></span>'; // Yıldız yok
+            }
+            starContainer.innerHTML = starHtml;
+            
+            resultText.innerText = `Doğru: ${score} | Yanlış: ${wrongAnswersCount}`;
+            resultBox.classList.remove('hidden');
+        }
+
+        // Yeniden başla butonu
+        restartBtn.addEventListener('click', startGame);
+
+        // Oyunu başlat
+        startGame();
+    </script>
+</body>
+</html>
+
+
+
